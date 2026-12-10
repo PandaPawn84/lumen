@@ -1,7 +1,7 @@
 // A single deck: today's work, what's inside, and plain-language settings.
 import {
   html, useState, useEffect, useApi, api, bump, go, Icon, Kbd, Menu, Spinner, ErrorBox, Switch, ask, toast, toastError,
-  toastUndo, plural, useKeys,
+  toastUndo, plural, useKeys, deckHue, deckInitial,
 } from "./lib.js";
 import { createDeck } from "./home.js";
 
@@ -52,14 +52,17 @@ export function DeckPage({ id, onAdd }) {
 
   return html`<div class="page">
     <div class="page-head">
-      <div style="min-width:0">
-        <div class="crumb">${parent.length ? parent.map((p) => html`<span>${p}</span>`) : html`<span>Deck</span>`}</div>
-        <h1>${data.name}</h1>
-        ${data.description && html`<p class="selectable" dangerouslySetInnerHTML=${{ __html: data.description }}></p>`}
+      <div class="deck-title">
+        <span class="deck-tile lg hue-${deckHue(data.full_name)}">${deckInitial(data.name)}</span>
+        <div style="min-width:0">
+          <div class="crumb">${parent.length ? parent.map((p) => html`<span>${p}</span>`) : html`<span>Deck</span>`}</div>
+          <h1>${data.name}</h1>
+          ${data.description && html`<p class="selectable" dangerouslySetInnerHTML=${{ __html: data.description }}></p>`}
+        </div>
       </div>
       <div class="head-actions">
         <button class="btn" onClick=${() => onAdd(id)}><${Icon} name="plus" size="sm" /> Add card</button>
-        <button class="btn primary" disabled=${!data.due} onClick=${() => go("study/" + id)}><${Icon} name="play" size="sm" /> Study${data.due ? html` <${Kbd}>↵<//>` : ""}</button>
+        <button class="btn primary glow" disabled=${!data.due} onClick=${() => go("study/" + id)}><${Icon} name="play" size="sm" /> Study${data.due ? html` <${Kbd}>↵<//>` : ""}</button>
         <${Menu} trigger=${(t) => html`<button class="btn icon-only" aria-label="Deck actions" onClick=${t}><${Icon} name="ellipsis" /></button>`}>
           <button onClick=${rename}><${Icon} name="square-pen" size="sm" /> Rename or move</button>
           <button onClick=${async () => { const nid = await createDeck(data.full_name); nid && go("deck/" + nid); }}><${Icon} name="folder-plus" size="sm" /> New sub-deck</button>
@@ -71,11 +74,11 @@ export function DeckPage({ id, onAdd }) {
       </div>
     </div>
 
-    <div class="tiles" style="margin-top:0">
+    <div class="tiles">
       <div class="tile">
         <div class="t-label">Due today</div>
         <div class="t-value">${data.due}</div>
-        <div class="t-sub counts" style="font-size:12px">
+        <div class="t-sub counts">
           <span class=${data.review ? "c-review" : "zero"}>${data.review} review</span>
           <span class=${data.new ? "c-new" : "zero"}>${data.new} new</span>
           <span class=${data.learn ? "c-learn" : "zero"}>${data.learn} learning</span>
@@ -89,14 +92,15 @@ export function DeckPage({ id, onAdd }) {
     ${data.children.length > 0 &&
     html`<div class="section">
       <div class="section-head"><h2>Sub-decks</h2></div>
-      <div class="panel" style="padding:4px 0">
+      <div class="panel list">
         ${flatten(data.children).map(
-          (c) => html`<div class="set-row" style="padding:10px 18px;padding-left:${18 + c.depth * 20}px;cursor:default" onClick=${() => go("deck/" + c.id)}>
-            <div class="s-text"><b>${c.name}</b><span>${plural(c.total, "card")}</span></div>
+          (c) => html`<div class="list-row" role="button" tabindex="0" style=${{ paddingLeft: 24 + c.depth * 24 + "px" }} onClick=${() => go("deck/" + c.id)} onKeyDown=${(e) => e.key === "Enter" && go("deck/" + c.id)}>
+            <span class="deck-tile sm hue-${deckHue(data.full_name)}">${deckInitial(c.name)}</span>
+            <div class="s-text grow"><b>${c.name}</b><span>${plural(c.total, "card")}</span></div>
             <div class="s-ctrl counts">
               ${c.due
                 ? html`${c.review ? html`<span class="c-review">${c.review} due</span>` : ""}${c.new ? html`<span class="c-new">${c.new} new</span>` : ""}${c.learn ? html`<span class="c-learn">${c.learn} learning</span>` : ""}`
-                : html`<span class="muted" style="font-weight:500">${c.total ? "Done for today" : "Empty"}</span>`}
+                : html`<span class="muted">${c.total ? "Done for today" : "Empty"}</span>`}
               <${Icon} name="chevron-right" size="sm" cls="muted" />
             </div>
           </div>`
@@ -158,11 +162,11 @@ function DeckSettings({ id, initial }) {
           </button>`
         )}
       </div>
-      <p class="hint" style="margin:8px 0 4px">
+      <p class="pace-note">
         You'll see up to <b>${s.new_per_day}</b> new cards and <b>${+s.reviews_per_day >= 9999 ? "all" : s.reviews_per_day}</b> reviews a day.
         New cards add up: each one comes back several times over the next weeks.
       </p>
-      <div class="settings-list" style="margin-top:6px">
+      <div class="settings-list">
         <${NumRow} label="New cards per day" help="How many cards you haven't seen before to introduce each day." value=${s.new_per_day} onChange=${set("new_per_day")} />
         <${NumRow} label="Reviews per day" help="A safety cap. Lower it only if reviews pile up; skipped reviews wait for later." value=${s.reviews_per_day} onChange=${set("reviews_per_day")} />
       </div>
@@ -202,11 +206,11 @@ function DeckSettings({ id, initial }) {
       </details>
 
       ${shared.length > 0 &&
-      html`<div class="notice" style="margin-top:14px">
+      html`<div class="notice">
         <${Icon} name="info" size="sm" />
         <div class="grow">
           These settings are shared with ${shared.length === 1 ? `“${shared[0]}”` : `${shared.length} other decks (${shared.slice(0, 3).join(", ")}${shared.length > 3 ? "…" : ""})`}.
-          <label class="row" style="gap:8px;margin-top:8px;color:var(--ink)">
+          <label class="row tight notice-toggle">
             <${Switch} checked=${separate} onChange=${setSeparate} label="Only change this deck" /> Only change this deck
           </label>
         </div>

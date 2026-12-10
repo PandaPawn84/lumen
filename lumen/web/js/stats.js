@@ -31,7 +31,7 @@ export function Stats({ params }) {
     <div class="page-head">
       <div><h1>Progress</h1><p>How your studying is going${deck && decks ? ` in ${decks.find((d) => d.id === +deck)?.name.replaceAll("::", " › ") || "this deck"}` : ""}.</p></div>
       <div class="head-actions">
-        <select class="input" style="width:200px" value=${deck} onChange=${(e) => set("deck", e.target.value)} aria-label="Deck">
+        <select class="input deck-filter" value=${deck} onChange=${(e) => set("deck", e.target.value)} aria-label="Deck">
           <option value="">All decks</option>
           ${decks?.map((d) => html`<option value=${d.id}>${d.name.replaceAll("::", " › ")}</option>`)}
         </select>
@@ -44,11 +44,11 @@ export function Stats({ params }) {
     ${!data
       ? html`<div style="height:300px"><${Spinner} /></div>`
       : html`
-        <div class="tiles" style="margin-top:0">
-          <div class="tile"><div class="t-label">Reviews</div><div class="t-value">${data.reviews_total.toLocaleString()}</div><div class="t-sub">last ${plural(days, "day")}</div></div>
-          <div class="tile"><div class="t-label">Time studied</div><div class="t-value">${data.minutes_total}<small>min</small></div><div class="t-sub">${data.days_studied ? `≈ ${Math.round(data.minutes_total / data.days_studied)} min per study day` : "—"}</div></div>
-          <div class="tile"><div class="t-label">Days studied</div><div class="t-value">${data.days_studied}<small>of ${days}</small></div><div class="t-sub">${data.streak ? `${plural(data.streak, "day")} streak` : "No current streak"}</div></div>
-          <div class="tile"><div class="t-label">Recall rate</div><div class="t-value">${data.retention ?? "—"}${data.retention !== null ? html`<small>%</small>` : ""}</div><div class="t-sub">${data.retention !== null ? "of reviews remembered" : "Not enough reviews yet"}</div></div>
+        <div class="tiles">
+          <div class="tile"><div class="t-label"><span class="t-icon"><${Icon} name="layers" size="sm" /></span> Reviews</div><div class="t-value num">${data.reviews_total.toLocaleString()}</div><div class="t-sub">last ${plural(days, "day")}</div></div>
+          <div class="tile"><div class="t-label"><span class="t-icon"><${Icon} name="clock" size="sm" /></span> Time studied</div><div class="t-value num">${data.minutes_total}<small>min</small></div><div class="t-sub">${data.days_studied ? `≈ ${Math.round(data.minutes_total / data.days_studied)} min per study day` : "—"}</div></div>
+          <div class="tile"><div class="t-label"><span class="t-icon"><${Icon} name="calendar" size="sm" /></span> Days studied</div><div class="t-value num">${data.days_studied}<small>of ${days}</small></div><div class="t-sub">${data.streak ? `${plural(data.streak, "day")} streak` : "No current streak"}</div></div>
+          <div class="tile"><div class="t-label"><span class="t-icon"><${Icon} name="brain" size="sm" /></span> Recall rate</div><div class="t-value num">${data.retention ?? "—"}${data.retention !== null ? html`<small>%</small>` : ""}</div><div class="t-sub">${data.retention !== null ? "of reviews remembered" : "Not enough reviews yet"}</div></div>
         </div>
 
         <div class="section panel panel-pad">

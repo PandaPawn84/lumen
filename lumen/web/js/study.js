@@ -1,7 +1,7 @@
 // Focused study mode: one card, one clear next action.
 import {
   html, useState, useEffect, useRef, api, bump, go, toast, toastError, useKeys, Icon, Kbd, Menu, Spinner,
-  MOD, minutes, plural, FLAGS, useApi,
+  MOD, minutes, plural, FLAGS, useApi, deckHue,
 } from "./lib.js";
 import { CardFrame } from "./cardframe.js";
 import { NoteForm } from "./editor.js";
@@ -144,18 +144,22 @@ export function Study({ deckId }) {
   return html`<div class="study">
     <div class="study-top">
       <div class="left">
-        <button class="btn ghost sm" onClick=${exit} title="End session (Esc)"><${Icon} name="arrow-left" size="sm" /> Done</button>
+        <button class="btn ghost sm" onClick=${exit} title="End session (Esc)"><${Icon} name="x" size="sm" /> End</button>
       </div>
       <div class="center">
-        <div class="deckname">${card.deck.replaceAll("::", " › ")}</div>
-        <div class="progress" title="${card.studied} studied, ${card.remaining} left"><div style=${{ width: pct + "%" }}></div></div>
+        <div class="deckname"><span class="deck-dot hue-${deckHue(card.deck)}"></span>${card.deck.replaceAll("::", " › ")}</div>
+        <div class="study-progress">
+          <div class="progress" title="${card.studied} studied, ${card.remaining} left"><div style=${{ width: pct + "%" }}></div></div>
+          <span class="num">${card.studied}<span class="of"> / ${total}</span></span>
+        </div>
       </div>
       <div class="right">
-        <span class="counts" style="margin-right:8px" title="New · Learning · Review left in this deck">
+        <span class="counts" title="New · Learning · Review left in this deck">
           <span class=${card.counts.new ? "c-new" : "zero"}>${card.counts.new}</span>
           <span class=${card.counts.learn ? "c-learn" : "zero"}>${card.counts.learn}</span>
           <span class=${card.counts.review ? "c-review" : "zero"}>${card.counts.review}</span>
         </span>
+        <span class="divider"></span>
         <button class="btn ghost sm icon-only" title="Undo (Z)" aria-label="Undo" onClick=${undo}><${Icon} name="undo-2" size="sm" /></button>
         <button class="btn ghost sm icon-only" title="Edit card (E)" aria-label="Edit card" onClick=${() => setEditing(true)}><${Icon} name="pencil" size="sm" /></button>
         <${Menu}
@@ -174,7 +178,7 @@ export function Study({ deckId }) {
     </div>
 
     <div class="study-body">
-      <div class="card-sheet">
+      <div class="card-sheet ${answer ? "revealed" : ""}" key=${card.card_id}>
         <span class="kind pill ${card.kind}">${card.kind === "new" ? "New" : card.kind === "learning" ? "Learning" : "Review"}</span>
         ${flagColor && html`<span class="flagdot" style=${{ background: flagColor }}></span>`}
         <div style="margin-top:18px">
@@ -204,13 +208,13 @@ export function Study({ deckId }) {
 
     <div class="study-dock">
       ${!answer
-        ? html`<button class="btn primary reveal-btn" onClick=${reveal} disabled=${busy}>Show answer <${Kbd}>Space<//></button>`
+        ? html`<button class="btn primary reveal-btn glow" onClick=${reveal} disabled=${busy}>Show answer <${Kbd}>Space<//></button>`
         : html`<div class="answers" role="group" aria-label="How well did you remember?">
             ${BUTTONS.map(
               (b) => html`<button class="answer ${b.cls} ${b.r === 3 ? "sugg" : ""}" onClick=${() => rate(b.r)} disabled=${busy} title="${b.hint} — press ${b.r}">
-                <${Kbd}>${b.r}<//>
+                <span class="ivl num">${card.intervals[b.r - 1]}</span>
                 <b>${b.label}</b>
-                <span class="ivl">${card.intervals[b.r - 1]}</span>
+                <${Kbd}>${b.r}<//>
               </button>`
             )}
           </div>`}
@@ -238,23 +242,24 @@ function Done({ card, onExit, onUndo }) {
   useKeys({ escape: onExit, enter: onExit, "mod+z": onUndo }, []);
   if (card.nothing_due)
     return html`<div class="study"><div class="done">
-      <div class="big-check"><${Icon} name="check" /></div>
+      <div class="done-badge calm"><${Icon} name="check" /></div>
       <h1>Nothing to study right now</h1>
-      <p class="subtle" style="margin-top:8px">You're all caught up. New reviews will appear as they come due.</p>
-      <div style="margin-top:24px"><button class="btn primary lg" onClick=${onExit}>Back</button></div>
+      <p class="lead">You're all caught up. New reviews will appear as they come due.</p>
+      <div class="done-actions"><button class="btn primary lg" onClick=${onExit}>Back</button></div>
     </div></div>`;
   return html`<div class="study"><div class="done">
-    <div class="big-check"><${Icon} name="check" /></div>
+    <div class="done-burst" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => html`<i style=${{ "--i": i }}></i>`)}</div>
+    <div class="done-badge"><${Icon} name="trophy" /></div>
     <h1>Session complete</h1>
-    <p class="subtle" style="margin-top:8px">Nice work. Lumen will bring cards back right before you'd forget them.</p>
-    <div class="tiles">
-      <div class="tile"><div class="t-label">Studied</div><div class="t-value">${card.studied}<small>cards</small></div></div>
-      <div class="tile"><div class="t-label">Time</div><div class="t-value">${minutes(card.seconds)}</div></div>
-      <div class="tile"><div class="t-label">Tomorrow</div><div class="t-value">${card.tomorrow ?? 0}<small>due</small></div></div>
+    <p class="lead">${plural(card.studied, "card")} closer to remembering for good. Lumen will bring each one back right before you'd forget it.</p>
+    <div class="summary">
+      <div><span class="s-value num">${card.studied}</span><span class="s-label">studied</span></div>
+      <div><span class="s-value num">${minutes(card.seconds)}</span><span class="s-label">time</span></div>
+      <div><span class="s-value num">${card.tomorrow ?? 0}</span><span class="s-label">due tomorrow</span></div>
     </div>
-    <div class="row" style="justify-content:center">
+    <div class="done-actions">
       <button class="btn ghost" onClick=${onUndo}><${Icon} name="undo-2" size="sm" /> Undo last</button>
-      <button class="btn primary lg" onClick=${onExit}>Back to home</button>
+      <button class="btn primary lg glow" onClick=${onExit}>Finish <${Kbd}>↵<//></button>
     </div>
   </div></div>`;
 }

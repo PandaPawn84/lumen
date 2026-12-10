@@ -120,7 +120,7 @@ function App() {
       page = html`<${Stats} params=${route.params} />`;
       break;
     case "settings":
-      page = html`<${Settings} boot=${boot} onBoot=${(b) => setBoot(b)} />`;
+      page = html`<${Settings} boot=${boot} onBoot=${(b) => setBoot(b)} onImport=${() => startImport()} />`;
       break;
     default:
       page = html`<${Home} onAdd=${(id) => openAdd(id)} onImport=${() => startImport()} />`;
@@ -128,8 +128,8 @@ function App() {
 
   return html`
     <div class="shell">
-      <${Sidebar} route=${route} onAdd=${() => openAdd(route.name === "deck" ? route.id : null)} onImport=${() => startImport()} />
-      <main class="main">${page}</main>
+      <${TopBar} route=${route} onAdd=${() => openAdd(route.name === "deck" ? route.id : null)} />
+      <main class="main" key=${route.name}>${page}</main>
     </div>
     ${adding && html`<${AddSheet} deckId=${adding.deckId} onClose=${() => setAdding(null)} />`}
     ${fileInput}
@@ -138,65 +138,35 @@ function App() {
   `;
 }
 
-function Sidebar({ route, onAdd, onImport }) {
+function TopBar({ route, onAdd }) {
   const { data } = useApi("/api/home");
-  const [open, setOpen] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("lumen.open") || "{}");
-    } catch {
-      return {};
-    }
-  });
-  const toggle = (id) => {
-    const next = { ...open, [id]: !open[id] };
-    setOpen(next);
-    try {
-      localStorage.setItem("lumen.open", JSON.stringify(next));
-    } catch {}
-  };
-  const nav = (name, icon, label, key, badge) => html`<button
-    class="nav-item ${route.name === name ? "active" : ""}"
+  const tab = (name, icon, label, key, badge) => html`<button
+    class="tab ${route.name === name ? "on" : ""}"
     onClick=${() => go(name)}
+    title="${label} (${key})"
+    aria-current=${route.name === name ? "page" : null}
   >
-    <${Icon} name=${icon} /> ${label}
-    ${badge ? html`<span class="badge accent">${badge}</span>` : html`<span class="kbd-hint">${key}</span>`}
+    <${Icon} name=${icon} size="sm" /> ${label}
+    ${badge ? html`<span class="tab-badge num">${badge}</span>` : ""}
   </button>`;
 
-  const tree = (nodes) =>
-    nodes.map(
-      (d) => html`<div key=${d.id}>
-        <div class="tree-row" style=${{ paddingLeft: d.level > 1 ? (d.level - 1) * 14 + "px" : 0 }}>
-          ${d.children.length
-            ? html`<button class="twisty ${open[d.id] ? "open" : ""}" aria-label=${open[d.id] ? "Collapse" : "Expand"} onClick=${() => toggle(d.id)}><${Icon} name="chevron-right" /></button>`
-            : html`<span style="width:18px;flex:none"></span>`}
-          <button class="nav-item ${route.name === "deck" && +route.id === d.id ? "active" : ""}" onClick=${() => go("deck/" + d.id)} title=${d.full_name}>
-            <span class="name">${d.name}</span>
-            ${d.due ? html`<span class="badge">${d.due}</span>` : ""}
-          </button>
-        </div>
-        ${open[d.id] && d.children.length > 0 && tree(d.children)}
-      </div>`
-    );
-
-  return html`<nav class="sidebar" aria-label="Main">
-    <div class="brand"><span class="brand-mark"><${Icon} name="sparkles" /></span> Lumen</div>
-    <button class="btn primary new-card-btn" onClick=${onAdd}><${Icon} name="plus" size="sm" /> New card <span class="kbd">${MOD}N</span></button>
-    <div class="nav">
-      ${nav("home", "house", "Today", MOD + "1", data?.total)}
-      ${nav("library", "library-big", "Library", MOD + "2")}
-      ${nav("stats", "chart-column", "Progress", MOD + "3")}
+  return html`<header class="topbar">
+    <div class="topbar-side">
+      <button class="brand" onClick=${() => go("home")} aria-label="Lumen, go to Today">
+        <span class="brand-mark"><${Icon} name="sparkles" /></span> Lumen
+      </button>
     </div>
-    <div class="side-section">
-      <span>Decks</span>
-      <button class="btn ghost sm icon-only" title="New deck" aria-label="New deck" onClick=${async () => { const id = await createDeck(); id && go("deck/" + id); }}><${Icon} name="plus" size="sm" /></button>
+    <nav class="tabs" aria-label="Main">
+      ${tab("home", "house", "Today", MOD + "1", data?.total)}
+      ${tab("library", "library-big", "Library", MOD + "2")}
+      ${tab("stats", "chart-column", "Progress", MOD + "3")}
+    </nav>
+    <div class="topbar-side right">
+      <button class="btn ghost icon-only" title="Search cards (${MOD}F)" aria-label="Search cards" onClick=${() => go("library?focus=1")}><${Icon} name="search" /></button>
+      <button class="btn ghost icon-only ${route.name === "settings" ? "on" : ""}" title="Settings (${MOD},)" aria-label="Settings" onClick=${() => go("settings")}><${Icon} name="settings" /></button>
+      <button class="btn primary" onClick=${onAdd}><${Icon} name="plus" size="sm" /> New card</button>
     </div>
-    <div class="deck-tree">${data ? tree(data.decks) : ""}</div>
-    <div class="side-foot">
-      <button class="nav-item" onClick=${onImport}><${Icon} name="upload" /> Import deck</button>
-      <button class="nav-item ${route.name === "settings" ? "active" : ""}" onClick=${() => go("settings")}><${Icon} name="settings" /> Settings</button>
-      <div class="sync-note"><${Icon} name="cloud" size="sm" /> Sync with AnkiWeb: coming soon</div>
-    </div>
-  </nav>`;
+  </header>`;
 }
 
 render(html`<${App} />`, document.getElementById("app"));

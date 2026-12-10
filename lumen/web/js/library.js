@@ -1,7 +1,7 @@
 // Library: find, review and fix any card.
 import {
   html, useState, useEffect, useRef, useApi, api, bump, go, Icon, Menu, Spinner, ErrorBox, toastError, toastUndo,
-  ask, plural, dueLabel, STATE_LABEL, FLAGS, MOD, useKeys,
+  ask, plural, dueLabel, STATE_LABEL, FLAGS, MOD, useKeys, deckHue,
 } from "./lib.js";
 import { NoteForm } from "./editor.js";
 import { CardFrame } from "./cardframe.js";
@@ -30,6 +30,9 @@ export function Library({ params }) {
   const decks = useApi("/api/decks/choices").data;
 
   useEffect(() => {
+    if (params.focus) searchRef.current?.focus();
+  }, [params.focus]);
+  useEffect(() => {
     const t = setTimeout(() => setQuery(q), 250);
     return () => clearTimeout(t);
   }, [q]);
@@ -44,6 +47,7 @@ export function Library({ params }) {
 
   const setParam = (k, v) => {
     const p = new URLSearchParams({ ...params, [k]: v });
+    p.delete("focus");
     if (!v || v === "all") p.delete(k);
     go("library" + (p.toString() ? "?" + p : ""));
   };
@@ -106,9 +110,9 @@ export function Library({ params }) {
   return html`<div class="lib ${sel ? "with-detail" : ""}">
     <div class="lib-main">
       <div class="lib-head">
-        <div class="row">
-          <div><h1>Library</h1></div>
-          <span class="muted num">${data ? plural(data.total, "card") : ""}</span>
+        <div class="row lib-title">
+          <h1>Library</h1>
+          <span class="count-pill num">${data ? plural(data.total, "card") : ""}</span>
         </div>
         <div class="row">
           <div class="search grow">
@@ -121,7 +125,7 @@ export function Library({ params }) {
               onInput=${(e) => setQ(e.target.value)}
             />
           </div>
-          <select class="input" style="width:220px;height:36px" value=${deck} onChange=${(e) => setParam("deck", e.target.value)} aria-label="Deck">
+          <select class="input deck-filter" value=${deck} onChange=${(e) => setParam("deck", e.target.value)} aria-label="Deck">
             <option value="">All decks</option>
             ${decks?.map((d) => html`<option value=${d.id}>${d.name.replaceAll("::", " › ")}</option>`)}
           </select>
@@ -132,7 +136,7 @@ export function Library({ params }) {
       </div>
 
       ${checked.size > 0 &&
-      html`<div class="bulk" style="margin-top:10px">
+      html`<div class="bulk">
         <b>${plural(checked.size, "card")} selected</b>
         <span class="grow"></span>
         <${Actions} anySuspended=${anySuspended} decks=${decks} run=${run} del=${del} moveTo=${moveTo} />
@@ -156,9 +160,9 @@ export function Library({ params }) {
                 ${rows.map(
                   (r) => html`<tr id=${"row-" + r.card_id} key=${r.card_id} class=${sel?.card_id === r.card_id ? "sel" : ""} onClick=${() => setSel(r)}>
                     <td class="cb" onClick=${(e) => e.stopPropagation()}><input type="checkbox" aria-label="Select" checked=${checked.has(r.card_id)} onChange=${() => toggle(r.card_id)} /></td>
-                    <td class="front">${r.flag ? html`<span class="flag-dot" style=${{ background: FLAGS[r.flag - 1].color }}></span>` : ""}${r.card_no ? html`<span class="badge" style="margin-right:6px" title="Card ${r.card_no} from this note">${r.card_no}</span>` : ""}${r.front || html`<span class="muted">(empty)</span>`}</td>
+                    <td class="front">${r.flag ? html`<span class="flag-dot" style=${{ background: FLAGS[r.flag - 1].color }}></span>` : ""}${r.card_no ? html`<span class="badge card-no" title="Card ${r.card_no} from this note">${r.card_no}</span>` : ""}${r.front || html`<span class="muted">(empty)</span>`}</td>
                     <td class="back">${r.back}</td>
-                    <td class="deckc">${r.deck.split("::").pop()}</td>
+                    <td class="deckc"><span class="deck-dot hue-${deckHue(r.deck)}"></span>${r.deck.split("::").pop()}</td>
                     <td><span class="pill ${r.state}">${STATE_LABEL[r.state]}</span></td>
                     <td class="muted num">${dueLabel(r.state, r.due_in)}</td>
                   </tr>`
@@ -212,7 +216,7 @@ function Detail({ row, decks, onClose, actions }) {
         : !data || !decks
         ? html`<${Spinner} />`
         : tab === "edit"
-        ? html`<div class="hint" style="margin-bottom:12px">${data.notetype}${data.cards.length > 1 ? ` · ${plural(data.cards.length, "card")} from this note` : ""}</div>
+        ? html`<div class="hint detail-kind">${data.notetype}${data.cards.length > 1 ? ` · ${plural(data.cards.length, "card")} from this note` : ""}</div>
             <${NoteForm} detail=${data} decks=${decks} onSaved=${() => (bump(), toastUndo("Changes saved"))} />`
         : tab === "preview"
         ? html`<${Preview} cardId=${row.card_id} />`
@@ -227,11 +231,11 @@ function Preview({ cardId }) {
   const [side, setSide] = useState("q");
   if (!data) return html`<${Spinner} />`;
   return html`<div>
-    <div class="seg" style="margin-bottom:12px">
+    <div class="seg preview-seg">
       <button class=${side === "q" ? "on" : ""} onClick=${() => setSide("q")}>Question</button>
       <button class=${side === "a" ? "on" : ""} onClick=${() => setSide("a")}>Answer</button>
     </div>
-    <div class="panel" style="padding:16px">
+    <div class="panel preview-panel">
       <${CardFrame} key=${cardId + side} body=${side === "q" ? data.question : data.answer} css=${data.css} ord=${data.ord} minHeight=${80} />
     </div>
   </div>`;

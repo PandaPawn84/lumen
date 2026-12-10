@@ -346,3 +346,42 @@ export const FLAGS = [
   { n: 6, name: "Turquoise", color: "#12a594" },
   { n: 7, name: "Purple", color: "#8e4ec6" },
 ];
+
+/** A stable colour for a deck, from its top-level name (sub-decks share their parent's). */
+export function deckHue(name = "") {
+  const top = name.split("::")[0];
+  let h = 0;
+  for (const ch of top) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return h % 8;
+}
+
+/** First letter (or emoji) of a deck's own name, for its colour tile. */
+export function deckInitial(name = "") {
+  const own = name.split("::").pop().trim();
+  return [...own][0]?.toUpperCase() || "·";
+}
+
+/** A progress ring. value and max are numbers; children go in the middle. */
+export function Ring({ value, max, size = 120, stroke = 10, children, cls = "" }) {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const pct = max > 0 ? Math.min(1, value / max) : 0;
+  return html`<div class="ring ${cls}" style=${{ width: size + "px", height: size + "px" }}>
+    <svg viewBox="0 0 ${size} ${size}" width=${size} height=${size} aria-hidden="true">
+      <circle class="ring-track" cx=${size / 2} cy=${size / 2} r=${r} stroke-width=${stroke} fill="none" />
+      <circle
+        class="ring-fill"
+        cx=${size / 2}
+        cy=${size / 2}
+        r=${r}
+        stroke-width=${stroke}
+        fill="none"
+        stroke-linecap="round"
+        stroke-dasharray=${c}
+        stroke-dashoffset=${c * (1 - pct)}
+        transform="rotate(-90 ${size / 2} ${size / 2})"
+      />
+    </svg>
+    <div class="ring-mid">${children}</div>
+  </div>`;
+}

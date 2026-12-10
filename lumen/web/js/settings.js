@@ -6,7 +6,7 @@ export function applyTheme(theme) {
   else delete document.documentElement.dataset.theme;
 }
 
-export function Settings({ boot, onBoot }) {
+export function Settings({ boot, onBoot, onImport }) {
   const { data } = useApi("/api/settings");
   const { data: inbox } = useApi("/api/inbox");
   const [theme, setTheme] = useState(boot.theme || "system");
@@ -54,11 +54,11 @@ export function Settings({ boot, onBoot }) {
 
   if (!data) return html`<${Spinner} />`;
 
-  return html`<div class="page" style="max-width:760px">
-    <div class="page-head"><div><h1>Settings</h1></div></div>
+  return html`<div class="page narrow">
+    <div class="page-head"><div><h1>Settings</h1><p>Appearance, studying, and where your cards live.</p></div></div>
 
     <div class="panel panel-pad">
-      <h2 style="margin-bottom:6px">Appearance</h2>
+      <h2 class="panel-title">Appearance</h2>
       <div class="settings-list">
         <div class="set-row">
           <div class="s-text"><b>Theme</b><span>Follow your Mac's setting, or choose one.</span></div>
@@ -70,7 +70,7 @@ export function Settings({ boot, onBoot }) {
     </div>
 
     <div class="panel panel-pad section">
-      <h2 style="margin-bottom:6px">Studying</h2>
+      <h2 class="panel-title">Studying</h2>
       <div class="settings-list">
         <div class="set-row">
           <div class="s-text"><b>New day starts at</b><span>Cards due “today” roll over at this hour, so late-night study counts for the right day.</span></div>
@@ -88,8 +88,12 @@ export function Settings({ boot, onBoot }) {
     </div>
 
     <div class="panel panel-pad section">
-      <h2 style="margin-bottom:6px">Your cards</h2>
+      <h2 class="panel-title">Your cards</h2>
       <div class="settings-list">
+        <div class="set-row">
+          <div class="s-text"><b>Import a deck</b><span>Add the cards from an Anki deck file (.apkg).</span></div>
+          <div class="s-ctrl"><button class="btn sm" onClick=${onImport}><${Icon} name="upload" size="sm" /> Choose file…</button></div>
+        </div>
         <div class="set-row">
           <div class="s-text"><b>Collection file</b><span class="selectable" style="word-break:break-all">${data.path}</span></div>
         </div>
@@ -112,7 +116,7 @@ export function Settings({ boot, onBoot }) {
 
     ${inbox &&
     html`<div class="panel panel-pad section">
-      <h2 style="margin-bottom:6px">Cards from other apps</h2>
+      <h2 class="panel-title">Cards from other apps</h2>
       <div class="settings-list">
         <div class="set-row">
           <div class="s-text"><b>Accept cards from other apps</b><span>Apps on this computer can leave cards in Lumen's inbox folder, and Lumen adds them for you. Turn this off and they wait there untouched.</span></div>
@@ -133,14 +137,14 @@ export function Settings({ boot, onBoot }) {
       <div class="row" style="justify-content:space-between">
         <h2>AnkiWeb sync</h2><span class="badge">Coming soon</span>
       </div>
-      <p class="hint" style="margin-top:6px">Sync your cards with AnkiWeb, AnkiMobile and AnkiDroid. Lumen's engine already supports it; the sign-in and conflict screens are next on the list.</p>
+      <p class="hint panel-note">Sync your cards with AnkiWeb, AnkiMobile and AnkiDroid. Lumen's engine already supports it; the sign-in and conflict screens are next on the list.</p>
     </div>
 
     <div class="panel panel-pad section">
-      <h2 style="margin-bottom:10px">Keyboard shortcuts</h2>
-      <dl class="info-grid" style="grid-template-columns:150px 1fr;font-size:13px">
+      <h2 class="panel-title">Keyboard shortcuts</h2>
+      <dl class="info-grid keys">
         <dt>${MOD}N</dt><dd>New card</dd>
-        <dt>${MOD}1 / 2 / 3</dt><dd>Home / Library / Progress</dd>
+        <dt>${MOD}1 / 2 / 3</dt><dd>Today / Library / Progress</dd>
         <dt>${MOD}F</dt><dd>Search the library</dd>
         <dt>Space or Enter</dt><dd>Show answer, then “Good”</dd>
         <dt>1 2 3 4</dt><dd>Again · Hard · Good · Easy</dd>
@@ -150,6 +154,6 @@ export function Settings({ boot, onBoot }) {
       </dl>
     </div>
 
-    <p class="hint section" style="text-align:center">Lumen 0.2 · built on Anki's open-source engine (AGPL-3.0)</p>
+    <p class="hint section footnote">Lumen 0.2 · built on Anki's open-source engine (AGPL-3.0)</p>
   </div>`;
 }
