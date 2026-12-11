@@ -1,14 +1,10 @@
-## What's new in 0.4
+## What's new in 0.5
 
-Lumen now looks like a desk of index cards instead of a generic app.
+Import cards from text files.
 
-- A new app icon and logo: a ruled index card on a solid blue tile, replacing the sparkles.
-- Lumen's colour is the blue of an index card's ruled lines, used only for the main action and what's selected. Prism has its own colour and shares everything else.
-- The red header rule of an index card runs across the card you're studying and the pile on Today.
-- Calmer screens: the Today page is titled by the date instead of a greeting, stat tiles are just a label and a number, decks are marked with a small coloured dot, and card states read as a dot and a word.
-- Charts are grey, with today's bar in blue.
-- The answer Lumen suggests is outlined rather than filled, so all four answers read evenly.
-- Regular-weight body text and medium-weight controls, for an easier read.
+- Import now accepts a text file (.txt, .csv or .tsv) as well as an Anki deck. Put one card per line, with the front and back separated by a tab, comma or semicolon. This is the format Quizlet and spreadsheets export.
+- The cards go into a deck named after the file. Importing the same file again updates the cards already in Lumen instead of adding them twice.
+- Anki's plain-text exports keep the deck and tags they name.
 
 ## Download
 
