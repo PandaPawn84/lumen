@@ -19,7 +19,10 @@ from dataclasses import dataclass, field
 from typing import Any
 
 # anki.collection must be imported first (anki's modules import each other).
-from anki.collection import Collection, ImportAnkiPackageOptions, ImportAnkiPackageRequest
+from anki.collection import Collection, ImportAnkiPackageOptions, ImportAnkiPackageRequest, ImportCsvRequest
+from anki.import_export_pb2 import CsvMetadata
+
+Delimiter = CsvMetadata.Delimiter
 from anki.cards import Card
 from anki.errors import NotFoundError
 from anki.consts import (
@@ -840,9 +843,15 @@ class Engine:
     # Import, settings, misc
     # ------------------------------------------------------------------
 
+    TEXT_EXTS = (".txt", ".csv", ".tsv")
+
     def import_package(self, data: bytes, filename: str) -> dict:
-        if not filename.lower().endswith(".apkg"):
-            raise EngineError("Choose an Anki deck package (.apkg file).")
+        """Import an Anki package (.apkg) or a text file of cards (.txt, .csv, .tsv)."""
+        low = filename.lower()
+        if low.endswith(self.TEXT_EXTS):
+            return self.import_text(data, filename)
+        if not low.endswith(".apkg"):
+            raise EngineError("Choose an Anki deck (.apkg) or a text file of cards (.txt).")
         tmp = tempfile.mkdtemp(prefix="lumen-import-")
         path = os.path.join(tmp, "deck.apkg")
         try:
@@ -861,6 +870,67 @@ class Engine:
                 "updated": len(log.updated),
                 "duplicates": len(log.duplicate),
                 "total": log.found_notes,
+            }
+        except EngineError:
+            raise
+        except Exception as e:
+            raise EngineError(f"Couldn't import that file. ({e})") from e
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def import_text(self, data: bytes, filename: str) -> dict:
+        """Import cards from a text file: one card per line, front and back separated
+        by a tab, comma, semicolon, pipe or colon. This is what Quizlet, spreadsheets
+        and Anki's own "Notes in plain text" export produce.
+
+        Anki's text importer does the parsing, so its file headers work too
+        (#separator:, #html:, #deck:, #notetype:, #tags:, #columns: ...). Without
+        a #deck: header the cards go into a deck named after the file; without a
+        #notetype: header they become question-and-answer cards. A card whose
+        front matches one already in Lumen is updated rather than added twice.
+        """
+        text = _decode_text(data)
+        if not text.strip():
+            raise EngineError("That file is empty.")
+        headers = {
+            line[1:].split(":", 1)[0].strip().lower()
+            for line in text.splitlines()
+            if line.startswith("#") and ":" in line
+        }
+        tmp = tempfile.mkdtemp(prefix="lumen-import-")
+        path = os.path.join(tmp, "cards" + os.path.splitext(filename)[1].lower())
+        try:
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(text)
+            with self.lock:
+                md = self.col.get_csv_metadata(path, None)
+                if md.delimiter == Delimiter.SPACE and "separator" not in headers:
+                    # A space-separated guess splits "the front" into two fields;
+                    # one card per line with no separator means front only.
+                    md = self.col.get_csv_metadata(path, Delimiter.TAB)
+                if "notetype" not in headers and "notetype column" not in headers:
+                    nt = self.col.models.by_name("Basic") or self.col.models.current()
+                    md.global_notetype.id = nt["id"]
+                    del md.global_notetype.field_columns[:]
+                    cols = max(1, len(md.column_labels))
+                    md.global_notetype.field_columns.extend(
+                        i + 1 if i < cols else 0 for i in range(len(nt["flds"]))
+                    )
+                if "deck" not in headers and "deck column" not in headers:
+                    md.deck_id = self.col.decks.id(_deck_name_from_file(filename))
+                log = self.col.import_csv(ImportCsvRequest(path=path, metadata=md)).log
+                total = log.found_notes
+                if not total:
+                    raise EngineError(
+                        "No cards found in that file. Put each card on its own line, "
+                        "with the front and back separated by a tab or a comma."
+                    )
+            return {
+                "new": len(log.new),
+                "updated": len(log.updated) + len(log.first_field_match),
+                "duplicates": len(log.duplicate),
+                "skipped": len(log.empty_first_field) + len(log.conflicting) + len(log.missing_notetype),
+                "total": total,
             }
         except EngineError:
             raise
@@ -1018,3 +1088,21 @@ def _parse_steps(text: str) -> list[float]:
         n, unit = float(m.group(1)), m.group(2) or "m"
         out.append(n / 60 if unit == "s" else n * {"m": 1, "h": 60, "d": 1440}[unit])
     return out
+
+
+def _decode_text(data: bytes) -> str:
+    """Text files come in many encodings; Anki's importer wants UTF-8."""
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16")
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("cp1252", errors="replace")
+
+
+def _deck_name_from_file(filename: str) -> str:
+    """Turn "spanish-verbs_ch3.txt" into "Spanish verbs ch3"."""
+    stem = os.path.splitext(os.path.basename(filename))[0]
+    name = re.sub(r"[_\-]+", " ", stem).strip() or "Imported cards"
+    return name[:1].upper() + name[1:]
+

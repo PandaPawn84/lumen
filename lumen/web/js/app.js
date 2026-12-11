@@ -81,6 +81,7 @@ function App() {
       const parts = [plural(r.new, "new note")];
       if (r.updated) parts.push(`${r.updated} updated`);
       if (r.duplicates) parts.push(`${r.duplicates} already there`);
+      if (r.skipped) parts.push(`${r.skipped} skipped`);
       toast(`Imported ${file.name}: ${parts.join(", ")}`, { duration: 5000 });
       afterImport.current?.();
       afterImport.current = null;
@@ -104,7 +105,7 @@ function App() {
     [studying, adding, route.name, route.id]
   );
 
-  const fileInput = html`<input ref=${fileRef} type="file" accept=".apkg" style="display:none" onChange=${onFile} />`;
+  const fileInput = html`<input ref=${fileRef} type="file" accept=".apkg,.txt,.csv,.tsv" style="display:none" onChange=${onFile} />`;
 
   if (!boot) return html`<${Spinner} />`;
   if (!boot.ok)

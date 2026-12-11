@@ -2,7 +2,7 @@
 
 A modern flashcard app for macOS, built on **Anki's engine**.
 
-Lumen is a brand-new interface. Underneath, it uses Anki's official, open-source engine (the `anki` Python package), so scheduling, card rendering, search and your review history work the same as in Anki. Lumen opens regular Anki collections and imports `.apkg` decks.
+Lumen is a brand-new interface. Underneath, it uses Anki's official, open-source engine (the `anki` Python package), so scheduling, card rendering, search and your review history work the same as in Anki. Lumen opens regular Anki collections, imports `.apkg` decks, and imports cards from text files.
 
 ![Home](preview/02-home.png)
 
@@ -27,7 +27,7 @@ On first run you can:
 
 - **Bring over your Anki cards.** Lumen finds your Anki profile and *copies* it, including media and progress. Quit Anki first. Your Anki stays exactly as it was.
 - **Try a sample deck.**
-- **Import a deck file** (`.apkg`).
+- **Import cards from a file**: an Anki deck (`.apkg`), or a text file (`.txt`, `.csv`, `.tsv`) with one card per line and the front and back separated by a tab, comma or semicolon. Text files go into a deck named after the file, and Anki's text headers (`#deck:`, `#notetype:`, `#tags column:`...) are honoured. Cards whose front is already in Lumen are updated, not added twice.
 - **Start from scratch.**
 
 ### Build the Mac app yourself (optional)
@@ -93,7 +93,7 @@ If you're writing an app that should send cards to Lumen, see [docs/inbox.md](do
 
 - **AnkiWeb sync.** The engine supports it, but the sign-in and conflict screens are still to come. The code for it lives in `lumen/engine.py`.
 - Image Occlusion cards: they need Anki's own desktop code to display, so they won't show correctly in Lumen yet. Lumen also hides that card type when you add cards.
-- Editing card templates and styling, filtered decks and custom study, exporting, and CSV import. Anki can still do these on the same collection.
+- Editing card templates and styling, filtered decks and custom study, and exporting. Anki can still do these on the same collection.
 - Pasting images into fields. Pasted text comes in as plain text.
 - Maths formulas: MathJax (`\( … \)`) isn't rendered yet, so formulas show as plain text.
 - Translations: the interface is English only.

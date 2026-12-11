@@ -52,7 +52,7 @@ export function Home({ onAdd, onImport }) {
           <p>Add something you want to remember, or bring in a deck you already have.</p>
           <div class="row center">
             <button class="btn primary lg" onClick=${onAdd}><${Icon} name="plus" size="sm" /> New card</button>
-            <button class="btn lg" onClick=${onImport}><${Icon} name="upload" size="sm" /> Import a deck</button>
+            <button class="btn lg" onClick=${onImport}><${Icon} name="upload" size="sm" /> Import cards</button>
           </div>
         </div></div>`
       : html`<${Hero} data=${data} />`}

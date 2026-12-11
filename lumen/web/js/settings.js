@@ -73,7 +73,7 @@ export function Settings({ boot, onBoot, onImport }) {
       <h2 class="panel-title">Your cards</h2>
       <div class="settings-list">
         <div class="set-row">
-          <div class="s-text"><b>Import a deck</b><span>Add the cards from an Anki deck file (.apkg)</span></div>
+          <div class="s-text"><b>Import cards</b><span>An Anki deck (.apkg), or a text file with one card per line, front and back separated by a tab or comma</span></div>
           <div class="s-ctrl"><button class="btn sm" onClick=${onImport}><${Icon} name="upload" size="sm" /> Choose file…</button></div>
         </div>
         <div class="set-row">

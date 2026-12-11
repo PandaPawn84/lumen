@@ -51,7 +51,7 @@ export function Welcome({ boot, onDone, onImport }) {
         </button>
         <button class="choice" disabled=${busy} onClick=${() => onImport(() => finish(async () => ({})))}>
           <span class="c-icon"><${Icon} name="upload" /></span>
-          <span><b>Import a deck file</b><span>An Anki deck (.apkg) you downloaded or were sent.</span></span>
+          <span><b>Import cards from a file</b><span>An Anki deck (.apkg), or a text file with one card per line.</span></span>
           <${Icon} name="chevron-right" />
         </button>
         <button class="choice" disabled=${busy} onClick=${() => finish(async () => ({}))}>
