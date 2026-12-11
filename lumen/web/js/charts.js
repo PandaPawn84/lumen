@@ -22,7 +22,7 @@ export function BarChart({ values, labels, tip, height = 160, axis = true, compa
   const bw = Math.max(3, Math.min(compact ? 22 : 18, slot - 2));
   const ch = height - padB - padT;
   const y = (v) => padT + ch - (v / nice) * ch;
-  const ticks = axis ? [0, nice / 2, nice] : [];
+  const ticks = axis ? (nice >= 2 ? [0, nice / 2, nice] : [0, nice]) : [];
 
   return html`<div class="chart" ref=${ref} onMouseLeave=${() => setHover(null)}>
     <svg height=${height} role="img" aria-label=${values.map((v, i) => `${labels[i]}: ${v}`).join(", ")}>

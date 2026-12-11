@@ -361,27 +361,16 @@ export function deckInitial(name = "") {
   return [...own][0]?.toUpperCase() || "·";
 }
 
-/** A progress ring. value and max are numbers; children go in the middle. */
-export function Ring({ value, max, size = 120, stroke = 10, children, cls = "" }) {
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  const pct = max > 0 ? Math.min(1, value / max) : 0;
-  return html`<div class="ring ${cls}" style=${{ width: size + "px", height: size + "px" }}>
-    <svg viewBox="0 0 ${size} ${size}" width=${size} height=${size} aria-hidden="true">
-      <circle class="ring-track" cx=${size / 2} cy=${size / 2} r=${r} stroke-width=${stroke} fill="none" />
-      <circle
-        class="ring-fill"
-        cx=${size / 2}
-        cy=${size / 2}
-        r=${r}
-        stroke-width=${stroke}
-        fill="none"
-        stroke-linecap="round"
-        stroke-dasharray=${c}
-        stroke-dashoffset=${c * (1 - pct)}
-        transform="rotate(-90 ${size / 2} ${size / 2})"
-      />
-    </svg>
-    <div class="ring-mid">${children}</div>
+/** Lumen's signature: a small pile of index cards. layers 1–3 sets how thick the pile is;
+    label names what's on top; done squares the pile and marks it finished. */
+export function CardStack({ layers = 3, label = "", hue = null, done = false, cls = "" }) {
+  return html`<div class="ix-stack ${done ? "finished" : ""} ${cls}" data-layers=${layers} aria-hidden="true">
+    ${layers >= 3 && html`<div class="ix ix-3"></div>`}
+    ${layers >= 2 && html`<div class="ix ix-2"></div>`}
+    <div class="ix ix-1">
+      <div class="ix-head">${hue !== null && html`<span class="deck-dot hue-${hue}"></span>`}<span class="ix-label">${label}</span></div>
+      <div class="ix-lines"></div>
+      ${done && html`<span class="ix-check"><${Icon} name="check" /></span>`}
+    </div>
   </div>`;
 }

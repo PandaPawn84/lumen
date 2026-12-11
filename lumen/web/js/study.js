@@ -1,7 +1,7 @@
 // Focused study mode: one card, one clear next action.
 import {
   html, useState, useEffect, useRef, api, bump, go, toast, toastError, useKeys, Icon, Kbd, Menu, Spinner,
-  MOD, minutes, plural, FLAGS, useApi, deckHue,
+  MOD, minutes, plural, FLAGS, useApi, deckHue, CardStack,
 } from "./lib.js";
 import { CardFrame } from "./cardframe.js";
 import { NoteForm } from "./editor.js";
@@ -37,7 +37,9 @@ export function Study({ deckId }) {
   };
   const typeRef = useRef();
 
+  const lastDeck = useRef("");
   const show = (next) => {
+    if (next.deck) lastDeck.current = next.deck;
     setAnswer(null);
     setTyped("");
     setCard(next);
@@ -135,7 +137,7 @@ export function Study({ deckId }) {
     return html`<div class="study"><div class="done"><h1>Couldn't start</h1><p class="subtle" style="margin:10px 0 20px">${error.message}</p>
       <button class="btn" onClick=${exit}>Back</button></div></div>`;
   if (!card) return html`<div class="study"><${Spinner} /></div>`;
-  if (card.done) return html`<${Done} card=${card} onExit=${exit} onUndo=${undo} />`;
+  if (card.done) return html`<${Done} card=${card} deck=${lastDeck.current} onExit=${exit} onUndo=${undo} />`;
 
   const total = Math.max(startTotal.current, card.remaining + card.studied);
   const pct = total ? Math.round((100 * card.studied) / total) : 0;
@@ -208,7 +210,7 @@ export function Study({ deckId }) {
 
     <div class="study-dock">
       ${!answer
-        ? html`<button class="btn primary reveal-btn glow" onClick=${reveal} disabled=${busy}>Show answer <${Kbd}>Space<//></button>`
+        ? html`<button class="btn primary reveal-btn" onClick=${reveal} disabled=${busy}>Show answer <${Kbd}>Space<//></button>`
         : html`<div class="answers" role="group" aria-label="How well did you remember?">
             ${BUTTONS.map(
               (b) => html`<button class="answer ${b.cls} ${b.r === 3 ? "sugg" : ""}" onClick=${() => rate(b.r)} disabled=${busy} title="${b.hint} — press ${b.r}">
@@ -238,20 +240,19 @@ function EditDrawer({ noteId, onClose, onSaved }) {
   </div>`;
 }
 
-function Done({ card, onExit, onUndo }) {
+function Done({ card, deck, onExit, onUndo }) {
   useKeys({ escape: onExit, enter: onExit, "mod+z": onUndo }, []);
   if (card.nothing_due)
     return html`<div class="study"><div class="done">
-      <div class="done-badge calm"><${Icon} name="check" /></div>
+      <${CardStack} layers=${1} label="Today" done cls="settle" />
       <h1>Nothing to study right now</h1>
       <p class="lead">You're all caught up. New reviews will appear as they come due.</p>
       <div class="done-actions"><button class="btn primary lg" onClick=${onExit}>Back</button></div>
     </div></div>`;
   return html`<div class="study"><div class="done">
-    <div class="done-burst" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => html`<i style=${{ "--i": i }}></i>`)}</div>
-    <div class="done-badge"><${Icon} name="trophy" /></div>
+    <${CardStack} layers=${3} label=${deck ? deck.split("::").pop() : "Today"} hue=${deck ? deckHue(deck) : null} done cls="settle" />
     <h1>Session complete</h1>
-    <p class="lead">${plural(card.studied, "card")} closer to remembering for good. Lumen will bring each one back right before you'd forget it.</p>
+    <p class="lead">${plural(card.studied, "card")} studied. Lumen will bring each one back just before you'd forget it.</p>
     <div class="summary">
       <div><span class="s-value num">${card.studied}</span><span class="s-label">studied</span></div>
       <div><span class="s-value num">${minutes(card.seconds)}</span><span class="s-label">time</span></div>
@@ -259,7 +260,7 @@ function Done({ card, onExit, onUndo }) {
     </div>
     <div class="done-actions">
       <button class="btn ghost" onClick=${onUndo}><${Icon} name="undo-2" size="sm" /> Undo last</button>
-      <button class="btn primary lg glow" onClick=${onExit}>Finish <${Kbd}>↵<//></button>
+      <button class="btn primary lg" onClick=${onExit}>Finish <${Kbd}>↵<//></button>
     </div>
   </div></div>`;
 }

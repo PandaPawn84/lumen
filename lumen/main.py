@@ -56,7 +56,7 @@ def main() -> None:
                 width=1180,
                 height=780,
                 min_size=(860, 560),
-                background_color="#f6f5f2",
+                background_color="#f5f5f7",
                 text_select=True,
             )
             # keep small interface preferences (like expanded decks) between launches

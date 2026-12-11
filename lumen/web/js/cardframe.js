@@ -45,9 +45,6 @@ const FRAME_SCRIPT = (autoplay) => `
 <\/script>`;
 
 export function isDark() {
-  const t = document.documentElement.dataset.theme;
-  if (t === "dark") return true;
-  if (t === "light") return false;
   return matchMedia("(prefers-color-scheme: dark)").matches;
 }
 

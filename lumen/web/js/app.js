@@ -22,7 +22,7 @@ function App() {
   const loadBoot = () =>
     api("/api/boot")
       .then((b) => {
-        applyTheme(b.theme);
+        applyTheme();
         setBoot(b);
       })
       .catch((e) => setBoot({ ok: false, error: e.message }));
@@ -49,6 +49,18 @@ function App() {
     const timer = setInterval(check, 4000);
     return () => clearInterval(timer);
   }, []);
+
+  // Scroll edge: the top bar shows its hairline only once content scrolls under it.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = (e) => {
+      const el = e.target;
+      if (el && el.nodeType === 1 && el.closest(".main")) setScrolled(el.scrollTop > 0);
+    };
+    addEventListener("scroll", on, true);
+    return () => removeEventListener("scroll", on, true);
+  }, []);
+  useEffect(() => setScrolled(false), [route.name, route.id]);
 
   const openAdd = (deckId) => setAdding({ deckId });
   const startImport = (then) => {
@@ -127,7 +139,7 @@ function App() {
   }
 
   return html`
-    <div class="shell">
+    <div class="shell ${scrolled ? "scrolled" : ""}">
       <${TopBar} route=${route} onAdd=${() => openAdd(route.name === "deck" ? route.id : null)} />
       <main class="main" key=${route.name}>${page}</main>
     </div>
@@ -147,7 +159,7 @@ function TopBar({ route, onAdd }) {
     aria-current=${route.name === name ? "page" : null}
   >
     <${Icon} name=${icon} size="sm" /> ${label}
-    ${badge ? html`<span class="tab-badge num">${badge}</span>` : ""}
+    ${badge ? html`<span class="tab-badge num" aria-label="${badge} due">${badge}</span>` : ""}
   </button>`;
 
   return html`<header class="topbar">

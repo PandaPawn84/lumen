@@ -1,6 +1,6 @@
 // Home: what to do today, at a glance.
 import {
-  html, useApi, go, Icon, Kbd, Spinner, ErrorBox, greeting, plural, minutes, useKeys, ask, api, bump, toastError, deckHue, deckInitial, Ring,
+  html, useApi, go, Icon, Kbd, Spinner, ErrorBox, greeting, plural, minutes, useKeys, ask, api, bump, toastError, deckHue, deckInitial, CardStack,
 } from "./lib.js";
 import { BarChart } from "./charts.js";
 
@@ -112,41 +112,39 @@ function dayName(i, long = false) {
 function Hero({ data }) {
   const done = data.studied_today;
   const goal = done + data.total;
-  const pct = goal ? Math.round((100 * done) / goal) : 100;
   if (!data.total)
     return html`<div class="hero caught-up">
       <div class="hero-text">
-        <div class="eyebrow accent"><${Icon} name="party-popper" size="sm" /> All done for today</div>
         <h2>You're all caught up</h2>
-        <div class="meta">${data.forecast[1] ? `${plural(data.forecast[1], "review")} due tomorrow.` : "Nothing else is due soon."} Add new cards any time.</div>
+        <p class="meta">${data.forecast[1] ? `${plural(data.forecast[1], "review")} due tomorrow.` : "Nothing else is due soon."} Add new cards any time.</p>
       </div>
-      <${Ring} value=${1} max=${1} size=${112} cls="good"><${Icon} name="check" size="lg" /><//>
+      <${CardStack} layers=${1} label="Today" done />
     </div>`;
   const parts = [
     ["review", data.due, "to review"],
     ["new", data.new, "new"],
     ["learn", data.learn, "learning"],
   ].filter((p) => p[1]);
+  const next = data.decks.find((d) => d.due);
   return html`<div class="hero">
     <div class="hero-text">
-      <div class="eyebrow">Today's session</div>
-      <div class="hero-number"><span class="num">${data.total.toLocaleString()}</span> ${data.total === 1 ? "card" : "cards"} to study</div>
-      <div class="meta">About ${plural(data.minutes || 1, "minute")} across ${plural(data.decks.filter((d) => d.due).length, "deck")}</div>
-      <div class="mix" aria-hidden="true">
-        ${parts.map((p) => html`<span class="mix-${p[0]}" style=${{ flex: p[1] }}></span>`)}
-      </div>
+      <h2>${plural(data.total, "card")} to study</h2>
+      <p class="meta">About ${plural(data.minutes || 1, "minute")} across ${plural(data.decks.filter((d) => d.due).length, "deck")}</p>
       <div class="legend-inline">
         ${parts.map((p) => html`<span class="li-${p[0]}"><i></i><b class="num">${p[1].toLocaleString()}</b> ${p[2]}</span>`)}
       </div>
+      ${done > 0 &&
+      html`<div class="today-progress" title="${done} of ${goal} done today">
+        <div class="progress"><div style=${{ width: Math.round((100 * done) / goal) + "%" }}></div></div>
+        <span class="num">${done} of ${goal} done today</span>
+      </div>`}
       <div class="hero-cta">
-        <button class="btn primary xl glow" onClick=${() => go("study")}>
+        <button class="btn primary lg" onClick=${() => go("study")}>
           <${Icon} name="play" size="sm" /> Study now <${Kbd}>↵<//>
         </button>
       </div>
     </div>
-    <${Ring} value=${done} max=${goal} size=${136} stroke=${12}>
-      <b class="num">${pct}%</b><span>done today</span>
-    <//>
+    <${CardStack} layers=${data.total > 50 ? 3 : data.total > 10 ? 2 : 1} label=${next ? next.name : ""} hue=${next ? deckHue(next.full_name || next.name) : null} />
   </div>`;
 }
 

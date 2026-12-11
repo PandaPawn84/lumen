@@ -62,7 +62,7 @@ export function DeckPage({ id, onAdd }) {
       </div>
       <div class="head-actions">
         <button class="btn" onClick=${() => onAdd(id)}><${Icon} name="plus" size="sm" /> Add card</button>
-        <button class="btn primary glow" disabled=${!data.due} onClick=${() => go("study/" + id)}><${Icon} name="play" size="sm" /> Study${data.due ? html` <${Kbd}>↵<//>` : ""}</button>
+        <button class="btn primary" disabled=${!data.due} onClick=${() => go("study/" + id)}><${Icon} name="play" size="sm" /> Study${data.due ? html` <${Kbd}>↵<//>` : ""}</button>
         <${Menu} trigger=${(t) => html`<button class="btn icon-only" aria-label="Deck actions" onClick=${t}><${Icon} name="ellipsis" /></button>`}>
           <button onClick=${rename}><${Icon} name="square-pen" size="sm" /> Rename or move</button>
           <button onClick=${async () => { const nid = await createDeck(data.full_name); nid && go("deck/" + nid); }}><${Icon} name="folder-plus" size="sm" /> New sub-deck</button>

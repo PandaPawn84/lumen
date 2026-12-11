@@ -1,15 +1,14 @@
 // App settings.
 import { html, useState, useApi, api, bump, toast, toastError, Icon, Switch, Spinner, ask, MOD, plural } from "./lib.js";
 
-export function applyTheme(theme) {
-  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
-  else delete document.documentElement.dataset.theme;
+/** Lumen always follows the Mac's Light or Dark appearance. Clears any choice saved by older versions. */
+export function applyTheme() {
+  delete document.documentElement.dataset.theme;
 }
 
 export function Settings({ boot, onBoot, onImport }) {
   const { data } = useApi("/api/settings");
   const { data: inbox } = useApi("/api/inbox");
-  const [theme, setTheme] = useState(boot.theme || "system");
   const setInbox = async (on) => {
     try {
       await api("/api/inbox", { enabled: on });
@@ -19,11 +18,6 @@ export function Settings({ boot, onBoot, onImport }) {
     }
   };
 
-  const changeTheme = async (t) => {
-    setTheme(t);
-    applyTheme(t);
-    await api("/api/prefs", { theme: t }).catch(toastError);
-  };
   const save = async (patch) => {
     try {
       await api("/api/settings", patch);
@@ -55,21 +49,9 @@ export function Settings({ boot, onBoot, onImport }) {
   if (!data) return html`<${Spinner} />`;
 
   return html`<div class="page narrow">
-    <div class="page-head"><div><h1>Settings</h1><p>Appearance, studying, and where your cards live.</p></div></div>
+    <div class="page-head"><div><h1>Settings</h1><p>Studying, and where your cards live.</p></div></div>
 
     <div class="panel panel-pad">
-      <h2 class="panel-title">Appearance</h2>
-      <div class="settings-list">
-        <div class="set-row">
-          <div class="s-text"><b>Theme</b><span>Follow your Mac's setting, or choose one.</span></div>
-          <div class="s-ctrl seg">
-            ${[["system", "Automatic"], ["light", "Light"], ["dark", "Dark"]].map(([k, l]) => html`<button class=${theme === k ? "on" : ""} onClick=${() => changeTheme(k)}>${l}</button>`)}
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel panel-pad section">
       <h2 class="panel-title">Studying</h2>
       <div class="settings-list">
         <div class="set-row">
