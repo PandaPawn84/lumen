@@ -49,13 +49,13 @@ export function Settings({ boot, onBoot, onImport }) {
   if (!data) return html`<${Spinner} />`;
 
   return html`<div class="page narrow">
-    <div class="page-head"><div><h1>Settings</h1><p>Studying, and where your cards live.</p></div></div>
+    <div class="page-head"><div><h1>Settings</h1><p>Studying, and where your cards live</p></div></div>
 
     <div class="panel panel-pad">
       <h2 class="panel-title">Studying</h2>
       <div class="settings-list">
         <div class="set-row">
-          <div class="s-text"><b>New day starts at</b><span>Cards due “today” roll over at this hour, so late-night study counts for the right day.</span></div>
+          <div class="s-text"><b>New day starts at</b><span>Cards due “today” roll over at this hour, so late-night study counts for the right day</span></div>
           <div class="s-ctrl">
             <select class="input" value=${data.rollover} onChange=${(e) => save({ rollover: +e.target.value })}>
               ${Array.from({ length: 24 }, (_, h) => html`<option value=${h}>${new Date(2000, 0, 1, h).toLocaleTimeString(undefined, { hour: "numeric" })}</option>`)}
@@ -63,7 +63,7 @@ export function Settings({ boot, onBoot, onImport }) {
           </div>
         </div>
         <div class="set-row">
-          <div class="s-text"><b>Smarter scheduling (FSRS)</b><span>A modern algorithm that learns how you remember and schedules fewer, better-timed reviews.</span></div>
+          <div class="s-text"><b>Smarter scheduling (FSRS)</b><span>A modern algorithm that learns how you remember and schedules fewer, better-timed reviews</span></div>
           <div class="s-ctrl"><${Switch} checked=${data.fsrs} onChange=${(v) => save({ fsrs: v })} label="FSRS" /></div>
         </div>
       </div>
@@ -73,7 +73,7 @@ export function Settings({ boot, onBoot, onImport }) {
       <h2 class="panel-title">Your cards</h2>
       <div class="settings-list">
         <div class="set-row">
-          <div class="s-text"><b>Import a deck</b><span>Add the cards from an Anki deck file (.apkg).</span></div>
+          <div class="s-text"><b>Import a deck</b><span>Add the cards from an Anki deck file (.apkg)</span></div>
           <div class="s-ctrl"><button class="btn sm" onClick=${onImport}><${Icon} name="upload" size="sm" /> Choose file…</button></div>
         </div>
         <div class="set-row">
@@ -81,7 +81,7 @@ export function Settings({ boot, onBoot, onImport }) {
         </div>
         ${boot.anki_collections.map(
           (c) => html`<div class="set-row">
-            <div class="s-text"><b>Anki profile “${c.profile}”</b><span>Found on this computer.</span></div>
+            <div class="s-text"><b>Anki profile “${c.profile}”</b><span>Found on this computer</span></div>
             <div class="s-ctrl">
               <button class="btn sm" onClick=${() => openCollection(c, true)}>Copy into Lumen</button>
               <button class="btn sm ghost" onClick=${() => openCollection(c, false)}>Open directly</button>
@@ -90,7 +90,7 @@ export function Settings({ boot, onBoot, onImport }) {
         )}
         ${data.path !== boot.default_path &&
         html`<div class="set-row">
-          <div class="s-text"><b>Lumen's own collection</b><span>Switch back to the cards stored in Lumen's folder.</span></div>
+          <div class="s-text"><b>Lumen's own collection</b><span>Switch back to the cards stored in Lumen's folder</span></div>
           <div class="s-ctrl"><button class="btn sm" onClick=${async () => { try { onBoot(await api("/api/collection/open", { path: boot.default_path })); bump(); } catch (e) { toastError(e); } }}>Switch</button></div>
         </div>`}
       </div>
@@ -106,7 +106,7 @@ export function Settings({ boot, onBoot, onImport }) {
         </div>
         ${Object.entries(inbox.sources).map(
           ([source, n]) => html`<div class="set-row">
-            <div class="s-text"><b>${source[0].toUpperCase() + source.slice(1)}</b><span>${plural(n, "card")} added so far.</span></div>
+            <div class="s-text"><b>${source[0].toUpperCase() + source.slice(1)}</b><span>${plural(n, "card")} added so far</span></div>
           </div>`
         )}
         <div class="set-row">

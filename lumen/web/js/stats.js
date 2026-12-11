@@ -29,7 +29,7 @@ export function Stats({ params }) {
 
   return html`<div class="page">
     <div class="page-head">
-      <div><h1>Progress</h1><p>How your studying is going${deck && decks ? ` in ${decks.find((d) => d.id === +deck)?.name.replaceAll("::", " › ") || "this deck"}` : ""}.</p></div>
+      <div><h1>Progress</h1><p>How your studying is going${deck && decks ? ` in ${decks.find((d) => d.id === +deck)?.name.replaceAll("::", " › ") || "this deck"}` : ""}</p></div>
       <div class="head-actions">
         <select class="input deck-filter" value=${deck} onChange=${(e) => set("deck", e.target.value)} aria-label="Deck">
           <option value="">All decks</option>
@@ -45,10 +45,10 @@ export function Stats({ params }) {
       ? html`<div style="height:300px"><${Spinner} /></div>`
       : html`
         <div class="tiles">
-          <div class="tile"><div class="t-label"><span class="t-icon"><${Icon} name="layers" size="sm" /></span> Reviews</div><div class="t-value num">${data.reviews_total.toLocaleString()}</div><div class="t-sub">last ${plural(days, "day")}</div></div>
-          <div class="tile"><div class="t-label"><span class="t-icon"><${Icon} name="clock" size="sm" /></span> Time studied</div><div class="t-value num">${data.minutes_total}<small>min</small></div><div class="t-sub">${data.days_studied ? `≈ ${Math.round(data.minutes_total / data.days_studied)} min per study day` : "—"}</div></div>
-          <div class="tile"><div class="t-label"><span class="t-icon"><${Icon} name="calendar" size="sm" /></span> Days studied</div><div class="t-value num">${data.days_studied}<small>of ${days}</small></div><div class="t-sub">${data.streak ? `${plural(data.streak, "day")} streak` : "No current streak"}</div></div>
-          <div class="tile"><div class="t-label"><span class="t-icon"><${Icon} name="brain" size="sm" /></span> Recall rate</div><div class="t-value num">${data.retention ?? "—"}${data.retention !== null ? html`<small>%</small>` : ""}</div><div class="t-sub">${data.retention !== null ? "of reviews remembered" : "Not enough reviews yet"}</div></div>
+          <div class="tile"><div class="t-label">Reviews</div><div class="t-value num">${data.reviews_total.toLocaleString()}</div><div class="t-sub">last ${plural(days, "day")}</div></div>
+          <div class="tile"><div class="t-label">Time studied</div><div class="t-value num">${data.minutes_total}<small>min</small></div><div class="t-sub">${data.days_studied ? `≈ ${Math.round(data.minutes_total / data.days_studied)} min per study day` : "—"}</div></div>
+          <div class="tile"><div class="t-label">Days studied</div><div class="t-value num">${data.days_studied}<small>of ${days}</small></div><div class="t-sub">${data.streak ? `${plural(data.streak, "day")} streak` : "No current streak"}</div></div>
+          <div class="tile"><div class="t-label">Recall rate</div><div class="t-value num">${data.retention ?? "—"}${data.retention !== null ? html`<small>%</small>` : ""}</div><div class="t-sub">${data.retention !== null ? "of reviews remembered" : "Not enough reviews yet"}</div></div>
         </div>
 
         <div class="section panel panel-pad">
@@ -57,6 +57,7 @@ export function Stats({ params }) {
             values=${data.per_day.map((d) => d.reviews)}
             labels=${data.per_day.map((_, i) => dateLabel(i, days))}
             every=${days > 30 ? 14 : days > 7 ? 5 : 1}
+            keys=${[data.per_day.length - 1]}
             tip=${(v, i) => html`<b>${dateLabel(i, days)}</b>${plural(v, "review")}${data.per_day[i].again ? ` · ${data.per_day[i].again} forgotten` : ""}${data.per_day[i].seconds ? ` · ${Math.round(data.per_day[i].seconds / 60)} min` : ""}`}
           />
           <${TableView} head=${["Date", "Reviews", "Forgotten", "Minutes"]} rows=${data.per_day.map((d, i) => [dateLabel(i, days), d.reviews, d.again, Math.round(d.seconds / 60)])} />
@@ -68,6 +69,7 @@ export function Stats({ params }) {
             values=${data.forecast}
             labels=${data.forecast.map((_, i) => fwdLabel(i))}
             every=${days > 30 ? 14 : days > 7 ? 5 : 1}
+            keys=${[0]}
             tip=${(v, i) => html`<b>${fwdLabel(i)}</b>${plural(v, "review")}`}
           />
           <${TableView} head=${["Day", "Reviews due"]} rows=${data.forecast.map((v, i) => [fwdLabel(i), v])} />

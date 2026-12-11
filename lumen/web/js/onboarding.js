@@ -19,7 +19,7 @@ export function Welcome({ boot, onDone, onImport }) {
 
   return html`<div class="welcome">
     <div class="welcome-inner">
-      <div class="brand-mark"><${Icon} name="sparkles" /></div>
+      <div class="brand-mark"><${Icon} name="lumen-card" /></div>
       <h1>Welcome to Lumen</h1>
       <p class="lead">Remember anything with a few minutes a day. Lumen uses spaced repetition: it shows each card again just before you'd forget it.</p>
 

@@ -120,7 +120,8 @@ export function Library({ params }) {
             <input
               ref=${searchRef}
               class="input"
-              placeholder=${`Search cards — try “capital”, tag:spanish or front:hola   (${MOD}F)`}
+              placeholder="Search cards"
+              title=${`Try “capital”, tag:spanish or front:hola (${MOD}F)`}
               value=${q}
               onInput=${(e) => setQ(e.target.value)}
             />

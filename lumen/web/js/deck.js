@@ -1,7 +1,7 @@
 // A single deck: today's work, what's inside, and plain-language settings.
 import {
   html, useState, useEffect, useApi, api, bump, go, Icon, Kbd, Menu, Spinner, ErrorBox, Switch, ask, toast, toastError,
-  toastUndo, plural, useKeys, deckHue, deckInitial,
+  toastUndo, plural, useKeys, deckHue,
 } from "./lib.js";
 import { createDeck } from "./home.js";
 
@@ -53,9 +53,8 @@ export function DeckPage({ id, onAdd }) {
   return html`<div class="page">
     <div class="page-head">
       <div class="deck-title">
-        <span class="deck-tile lg hue-${deckHue(data.full_name)}">${deckInitial(data.name)}</span>
-        <div style="min-width:0">
-          <div class="crumb">${parent.length ? parent.map((p) => html`<span>${p}</span>`) : html`<span>Deck</span>`}</div>
+        <div style="min-width:0" class="hue-${deckHue(data.full_name)}">
+          <div class="crumb"><i class="deck-dot"></i>${parent.length ? parent.map((p) => html`<span>${p}</span>`) : html`<span>Deck</span>`}</div>
           <h1>${data.name}</h1>
           ${data.description && html`<p class="selectable" dangerouslySetInnerHTML=${{ __html: data.description }}></p>`}
         </div>
@@ -95,7 +94,7 @@ export function DeckPage({ id, onAdd }) {
       <div class="panel list">
         ${flatten(data.children).map(
           (c) => html`<div class="list-row" role="button" tabindex="0" style=${{ paddingLeft: 24 + c.depth * 24 + "px" }} onClick=${() => go("deck/" + c.id)} onKeyDown=${(e) => e.key === "Enter" && go("deck/" + c.id)}>
-            <span class="deck-tile sm hue-${deckHue(data.full_name)}">${deckInitial(c.name)}</span>
+            <span class="deck-dot hue-${deckHue(data.full_name)}"></span>
             <div class="s-text grow"><b>${c.name}</b><span>${plural(c.total, "card")}</span></div>
             <div class="s-ctrl counts">
               ${c.due
@@ -167,7 +166,7 @@ function DeckSettings({ id, initial }) {
         New cards add up: each one comes back several times over the next weeks.
       </p>
       <div class="settings-list">
-        <${NumRow} label="New cards per day" help="How many cards you haven't seen before to introduce each day." value=${s.new_per_day} onChange=${set("new_per_day")} />
+        <${NumRow} label="New cards per day" help="How many cards you haven't seen before to introduce each day" value=${s.new_per_day} onChange=${set("new_per_day")} />
         <${NumRow} label="Reviews per day" help="A safety cap. Lower it only if reviews pile up; skipped reviews wait for later." value=${s.reviews_per_day} onChange=${set("reviews_per_day")} />
       </div>
 
@@ -175,11 +174,11 @@ function DeckSettings({ id, initial }) {
         <summary><${Icon} name="chevron-right" size="sm" /> Advanced scheduling</summary>
         <div class="settings-list">
           <${TextRow} label="Learning steps" help="Delays while a new card is being learned, e.g. “1m 10m” shows it again after 1 minute, then 10." value=${s.learning_steps} onChange=${set("learning_steps")} />
-          <${TextRow} label="Relearning steps" help="Delays after you forget a card you knew." value=${s.relearning_steps} onChange=${set("relearning_steps")} />
-          <${NumRow} label="First interval (days)" help="When a newly learned card comes back after pressing Good." value=${s.graduating_interval} onChange=${set("graduating_interval")} />
-          <${NumRow} label="Easy interval (days)" help="When it comes back after pressing Easy on a new card." value=${s.easy_interval} onChange=${set("easy_interval")} />
+          <${TextRow} label="Relearning steps" help="Delays after you forget a card you knew" value=${s.relearning_steps} onChange=${set("relearning_steps")} />
+          <${NumRow} label="First interval (days)" help="When a newly learned card comes back after pressing Good" value=${s.graduating_interval} onChange=${set("graduating_interval")} />
+          <${NumRow} label="Easy interval (days)" help="When it comes back after pressing Easy on a new card" value=${s.easy_interval} onChange=${set("easy_interval")} />
           <${NumRow} label="Longest gap (days)" help="Cards never wait longer than this. 36500 = no limit." value=${s.maximum_interval} onChange=${set("maximum_interval")} />
-          <${NumRow} label="Difficult card threshold" help="After forgetting a card this many times, it's marked as difficult." value=${s.leech_threshold} onChange=${set("leech_threshold")} />
+          <${NumRow} label="Difficult card threshold" help="After forgetting a card this many times, it's marked as difficult" value=${s.leech_threshold} onChange=${set("leech_threshold")} />
           <div class="set-row">
             <div class="s-text"><b>When a card is difficult</b><span>Pause it so you can rewrite it, or just tag it “leech”.</span></div>
             <div class="s-ctrl">

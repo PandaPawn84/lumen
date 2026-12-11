@@ -1,8 +1,8 @@
 // Small, dependency-free SVG charts with hover tooltips.
 import { html, useState, useRef, useLayoutEffect } from "./lib.js";
 
-/** Single-series bar chart. One hue, rounded tops anchored to the baseline. */
-export function BarChart({ values, labels, tip, height = 160, axis = true, compact = false, every = 1 }) {
+/** Single-series bar chart. Neutral bars; `keys` lists the bars that matter (usually today), drawn in the accent. */
+export function BarChart({ values, labels, tip, height = 160, axis = true, compact = false, every = 1, keys = [] }) {
   const ref = useRef();
   const [w, setW] = useState(600);
   const [hover, setHover] = useState(null);
@@ -40,7 +40,7 @@ export function BarChart({ values, labels, tip, height = 160, axis = true, compa
         const top = y(v);
         const hgt = Math.max(v ? 2 : 0, padT + ch - top);
         return html`<g>
-          ${v > 0 && html`<path class="bar ${hover === i ? "hl" : ""}" d=${roundTop(x, padT + ch - hgt, bw, hgt, Math.min(4, bw / 2))} />`}
+          ${v > 0 && html`<path class="bar ${keys.includes(i) ? "key" : ""} ${hover === i ? "hl" : ""}" d=${roundTop(x, padT + ch - hgt, bw, hgt, Math.min(4, bw / 2))} />`}
           <rect class="hit" x=${padL + slot * i} y=${padT} width=${slot} height=${ch} onMouseEnter=${() => setHover(i)} />
         </g>`;
       })}

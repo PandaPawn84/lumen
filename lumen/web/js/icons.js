@@ -1,5 +1,7 @@
 // Lucide icons (ISC License) — see vendor/LICENSES.txt
 export const ICONS = {
+// Lumen's own mark (not Lucide): an index card with its header rule.
+"lumen-card": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\" /> <path d=\"M3 9.5h18\" /> <path d=\"M7 13.5h10\" /> <path d=\"M7 16.5h6\" />",
 "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />",
 "library-big": "<rect width=\"8\" height=\"18\" x=\"3\" y=\"3\" rx=\"1\" /> <path d=\"M7 3v18\" /> <path d=\"M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z\" />",
 "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />",

@@ -1,12 +1,14 @@
-## What's new in 0.3
+## What's new in 0.4
 
-A redesigned Lumen, built to feel at home on the Mac.
+Lumen now looks like a desk of index cards instead of a generic app.
 
-- A new look shared with Prism: Apple system colours, a top bar with tabs, and content that scrolls under a frosted toolbar.
-- The home screen shows a pile of index cards for what's due next, and the end of a session squares the pile up with a check.
-- Calmer motion: buttons respond as you press, menus grow from where you clicked, and nothing bounces.
-- Easier to read: more contrast for secondary text and the answer buttons.
-- Lumen follows your Mac's Light or Dark appearance, and honours Reduce motion, Reduce transparency and Increase contrast.
+- A new app icon and logo: a ruled index card on a solid blue tile, replacing the sparkles.
+- Lumen's colour is the blue of an index card's ruled lines, used only for the main action and what's selected. Prism has its own colour and shares everything else.
+- The red header rule of an index card runs across the card you're studying and the pile on Today.
+- Calmer screens: the Today page is titled by the date instead of a greeting, stat tiles are just a label and a number, decks are marked with a small coloured dot, and card states read as a dot and a word.
+- Charts are grey, with today's bar in blue.
+- The answer Lumen suggests is outlined rather than filled, so all four answers read evenly.
+- Regular-weight body text and medium-weight controls, for an easier read.
 
 ## Download
 

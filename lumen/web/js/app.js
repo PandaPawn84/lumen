@@ -165,7 +165,7 @@ function TopBar({ route, onAdd }) {
   return html`<header class="topbar">
     <div class="topbar-side">
       <button class="brand" onClick=${() => go("home")} aria-label="Lumen, go to Today">
-        <span class="brand-mark"><${Icon} name="sparkles" /></span> Lumen
+        <span class="brand-mark"><${Icon} name="lumen-card" /></span> Lumen
       </button>
     </div>
     <nav class="tabs" aria-label="Main">
@@ -176,7 +176,7 @@ function TopBar({ route, onAdd }) {
     <div class="topbar-side right">
       <button class="btn ghost icon-only" title="Search cards (${MOD}F)" aria-label="Search cards" onClick=${() => go("library?focus=1")}><${Icon} name="search" /></button>
       <button class="btn ghost icon-only ${route.name === "settings" ? "on" : ""}" title="Settings (${MOD},)" aria-label="Settings" onClick=${() => go("settings")}><${Icon} name="settings" /></button>
-      <button class="btn primary" onClick=${onAdd}><${Icon} name="plus" size="sm" /> New card</button>
+      <button class="btn" onClick=${onAdd}><${Icon} name="plus" size="sm" /> New card</button>
     </div>
   </header>`;
 }

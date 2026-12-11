@@ -331,11 +331,6 @@ export function minutes(sec) {
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)}h ${m % 60}m`;
 }
 
-export function greeting() {
-  const hr = new Date().getHours();
-  return hr < 5 ? "Good evening" : hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
-}
-
 export const STATE_LABEL = { new: "New", learning: "Learning", review: "Review", suspended: "Paused", buried: "Buried" };
 export const FLAGS = [
   { n: 1, name: "Red", color: "#e5484d" },

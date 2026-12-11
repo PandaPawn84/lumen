@@ -1,6 +1,6 @@
 // Home: what to do today, at a glance.
 import {
-  html, useApi, go, Icon, Kbd, Spinner, ErrorBox, greeting, plural, minutes, useKeys, ask, api, bump, toastError, deckHue, deckInitial, CardStack,
+  html, useApi, go, Icon, Kbd, Spinner, ErrorBox, plural, minutes, useKeys, ask, api, bump, toastError, deckHue, CardStack,
 } from "./lib.js";
 import { BarChart } from "./charts.js";
 
@@ -40,15 +40,15 @@ export function Home({ onAdd, onImport }) {
   return html`<div class="page">
     <div class="page-head">
       <div>
-        <div class="eyebrow">${date}</div>
-        <h1>${greeting()}</h1>
+        <h1>Today</h1>
+        <p>${date}</p>
       </div>
     </div>
 
     ${empty
       ? html`<div class="panel"><div class="empty">
-          <div class="e-icon"><${Icon} name="sparkles" size="lg" /></div>
-          <h3>Let's make your first cards</h3>
+          <div class="e-icon"><${Icon} name="lumen-card" size="lg" /></div>
+          <h3>Make your first cards</h3>
           <p>Add something you want to remember, or bring in a deck you already have.</p>
           <div class="row center">
             <button class="btn primary lg" onClick=${onAdd}><${Icon} name="plus" size="sm" /> New card</button>
@@ -60,17 +60,17 @@ export function Home({ onAdd, onImport }) {
     ${!empty &&
     html`<div class="tiles home-tiles">
       <div class="tile">
-        <div class="t-label"><span class="t-icon flame"><${Icon} name="flame" size="sm" /></span> Streak</div>
+        <div class="t-label">Streak</div>
         <div class="t-value num">${data.streak}<small>${data.streak === 1 ? "day" : "days"}</small></div>
-        <div class="t-sub">${data.streak ? (data.studied_today ? "Today counts. Nice." : "Study today to keep it") : "Study today to start one"}</div>
+        <div class="t-sub">${data.streak ? (data.studied_today ? "Today counts" : "Study today to keep it") : "Study today to start one"}</div>
       </div>
       <div class="tile">
-        <div class="t-label"><span class="t-icon ok"><${Icon} name="check" size="sm" /></span> Studied today</div>
+        <div class="t-label">Studied today</div>
         <div class="t-value num">${data.studied_today}<small>${data.studied_today === 1 ? "card" : "cards"}</small></div>
         <div class="t-sub">${data.seconds_today ? minutes(data.seconds_today) + " so far" : "Nothing yet"}</div>
       </div>
       <div class="tile week">
-        <div class="t-label"><span class="t-icon"><${Icon} name="calendar" size="sm" /></span> Coming up this week</div>
+        <div class="t-label">Due this week</div>
         <${BarChart}
           values=${data.forecast}
           height=${64}
@@ -78,13 +78,14 @@ export function Home({ onAdd, onImport }) {
           tip=${(v, i) => `${dayName(i, true)}: ${plural(v, "review")}`}
           axis=${false}
           compact
+          keys=${[0]}
         />
       </div>
     </div>`}
 
     <div class="section">
       <div class="section-head">
-        <h2>Your decks</h2>
+        <h2>Decks</h2>
         <div class="row tight">
           <button class="btn sm ghost" onClick=${onImport}><${Icon} name="upload" size="sm" /> Import</button>
           <button class="btn sm" onClick=${newDeck}><${Icon} name="folder-plus" size="sm" /> New deck</button>
@@ -116,7 +117,7 @@ function Hero({ data }) {
     return html`<div class="hero caught-up">
       <div class="hero-text">
         <h2>You're all caught up</h2>
-        <p class="meta">${data.forecast[1] ? `${plural(data.forecast[1], "review")} due tomorrow.` : "Nothing else is due soon."} Add new cards any time.</p>
+        <p class="meta">${data.forecast[1] ? `${plural(data.forecast[1], "review")} due tomorrow` : "Nothing else is due soon"}</p>
       </div>
       <${CardStack} layers=${1} label="Today" done />
     </div>`;
@@ -156,9 +157,8 @@ function DeckCard({ d }) {
   const subs = countDescendants(d);
   return html`<div class="deck-card hue-${deckHue(d.full_name || d.name)}" onClick=${() => go("deck/" + d.id)} role="button" tabindex="0" onKeyDown=${(e) => e.key === "Enter" && go("deck/" + d.id)}>
     <div class="dc-top">
-      <span class="deck-tile">${deckInitial(d.name)}</span>
       <div class="grow">
-        <h3>${d.name}</h3>
+        <h3><span class="deck-dot"></span><span>${d.name}</span></h3>
         <div class="dc-sub">${plural(d.total, "card")}${subs ? ` · ${plural(subs, "sub-deck")}` : ""}</div>
       </div>
       ${d.filtered && html`<span class="badge">Filtered</span>`}
@@ -177,7 +177,7 @@ function DeckCard({ d }) {
         ? html`<button class="btn sm" onClick=${(e) => { e.stopPropagation(); addRef?.(d.id); }}><${Icon} name="plus" size="sm" /> Add cards</button>`
         : !doneToday &&
           html`<button
-            class="btn sm primary"
+            class="btn sm"
             onClick=${(e) => {
               e.stopPropagation();
               go("study/" + d.id);
