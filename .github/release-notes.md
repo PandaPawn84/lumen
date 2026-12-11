@@ -1,3 +1,13 @@
+## What's new in 0.3
+
+A redesigned Lumen, built to feel at home on the Mac.
+
+- A new look shared with Prism: Apple system colours, a top bar with tabs, and content that scrolls under a frosted toolbar.
+- The home screen shows a pile of index cards for what's due next, and the end of a session squares the pile up with a check.
+- Calmer motion: buttons respond as you press, menus grow from where you clicked, and nothing bounces.
+- Easier to read: more contrast for secondary text and the answer buttons.
+- Lumen follows your Mac's Light or Dark appearance, and honours Reduce motion, Reduce transparency and Increase contrast.
+
 ## Download
 
 | Your Mac | Download |
